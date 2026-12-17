@@ -1,10 +1,15 @@
 # ArgParser-FP
 
 [![Build and test](https://github.com/ikelaiah/argparser-fp/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ikelaiah/argparser-fp/actions/workflows/build.yml)
+[![Windows](https://img.shields.io/badge/Windows-0067B8.svg)](.github/workflows/build.yml)
+[![Linux](https://img.shields.io/badge/Linux-FCC624.svg)](.github/workflows/build.yml)
+[![macOS](https://img.shields.io/badge/macOS-333333.svg)](.github/workflows/build.yml)
 [![Version](https://img.shields.io/badge/Version-0.8.0-blueviolet.svg)](https://github.com/ikelaiah/argparser-fp/releases/tag/v0.8.0)
 [![Part of FP Toolkit](https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg)](https://ikelaiah.github.io/fp-toolkit/)
 
 Define a command line in Free Pascal. Read typed values, generate aligned help, and pass arguments through to another program. The library consists of two Pascal units and uses the standard runtime.
+
+**Built and tested on Windows, Linux and macOS.** On each platform, [GitHub Actions](https://github.com/ikelaiah/argparser-fp/actions/workflows/build.yml) builds the library, runs the unit tests and checks the output of the examples and sample programs in the documentation.
 
 [User guide](docs/ArgParser.md) · [Cheat sheet](docs/cheat-sheet.md) · [Examples](examples/) · [Changes](CHANGELOG.md) · [MIT license](LICENSE.md)
 
@@ -12,14 +17,14 @@ Define a command line in Free Pascal. Read typed values, generate aligned help, 
 
 From the repository root, compile [MyApp](examples/MyApp/MyApp.pas) with Free Pascal 3.2.2 or later. The example prints the parsed values, so you can use any file name.
 
-**PowerShell**
+**Windows (PowerShell)**
 
 ```powershell
 fpc -Fusrc -FE. examples/MyApp/MyApp.pas
 .\MyApp.exe -f draft.md --tags=notes,review -v
 ```
 
-**Linux**
+**Linux and macOS**
 
 ```sh
 fpc -Fusrc -FE. examples/MyApp/MyApp.pas
