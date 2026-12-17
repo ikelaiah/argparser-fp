@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-15]
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
     defaults:
       run:
         shell: pwsh
@@ -36,7 +36,15 @@ jobs:
       - name: Install Free Pascal and FPCUnit on macOS
         if: runner.os == 'macOS'
         shell: bash
-        run: brew install fpc
+        run: |
+          # Use the official FPC 3.2.2 binary on Intel, matching Linux and Windows.
+          cd "$RUNNER_TEMP"
+          url='https://downloads.sourceforge.net/project/freepascal/Mac%20OS%20X/3.2.2/fpc-3.2.2.intelarm64-macosx.dmg'
+          curl --fail --location --retry 3 --output fpc.dmg "$url"
+          echo '05d4510c8c887e3c68de20272abf62171aa5b2ef1eba6bce25e4c0bc41ba8b7d  fpc.dmg' | shasum -a 256 -c -
+          hdiutil attach fpc.dmg -nobrowse -mountpoint "$RUNNER_TEMP/fpc-installer"
+          trap 'hdiutil detach "$RUNNER_TEMP/fpc-installer"' EXIT
+          sudo installer -pkg "$RUNNER_TEMP/fpc-installer"/*.mpkg -target /
 
       - name: Install Free Pascal and FPCUnit on Windows
         if: runner.os == 'Windows'

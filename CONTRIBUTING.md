@@ -14,7 +14,7 @@ fpc -B -gl -gh -Cr -Co -Fusrc -FUlib -FElib tests/TestRunner.lpr
 .\lib\TestRunner.exe -a --format=plain
 ```
 
-On Linux and macOS, use `mkdir -p lib` and `./lib/TestRunner -a --format=plain` with the same compiler command. On macOS, install Free Pascal with `brew install fpc`. The compiler flags force a rebuild and enable line numbers, heap tracing, range checks and overflow checks. Check the failure count and the number of unfreed blocks.
+On Linux and macOS, use `mkdir -p lib` and `./lib/TestRunner -a --format=plain` with the same compiler command. The macOS job uses the [Free Pascal 3.2.2 installer](https://sourceforge.net/projects/freepascal/files/Mac%20OS%20X/3.2.2/) on an Intel runner. The compiler flags force a rebuild and enable line numbers, heap tracing, range checks and overflow checks. Check the failure count and the number of unfreed blocks.
 
 For a focused run, replace `-a` with `--suite=TTestTokenizer`, `--suite=TTestParseArgs` or `--suite=TTestParserUsage`.
 
