@@ -134,6 +134,18 @@ fpc -B -Fusrc -FE. tests/TestRunner.lpr
 ./TestRunner -a --format=plain
 ```
 
+## Publish a release
+
+Maintainers only need to enter a version number. To supply release notes, first add them under `## [Unreleased]` in the [changelog](CHANGELOG.md). If that section is empty or missing, the workflow lists non-merge commit subjects since the previous release.
+
+1. Open [Publish a release](https://github.com/ikelaiah/argparser-fp/actions/workflows/release.yml) and select **Run workflow**.
+2. Keep `main` selected and enter a new stable version, such as `1.2.3` or `v1.2.3`.
+3. Select **Run workflow** to start the release.
+
+The workflow updates the Lazarus package version and changelog, then pushes the commit and annotated tag together. GitHub publishes the release only after Windows, Linux and macOS pass CI on that commit. The version badge above updates automatically.
+
+See the [maintainer notes](CONTRIBUTING.md#publish-a-release) for version requirements and retry instructions.
+
 ## Acknowledgments
 
 Thanks to the [Free Pascal](https://www.freepascal.org/) and [Lazarus](https://www.lazarus-ide.org/) teams and the people who share their work on the [Free Pascal forum](https://forum.lazarus.freepascal.org/), [Discord](https://discord.com/channels/570025060312547359/570091337173696513), [Tweaking4All](https://www.tweaking4all.com/forum/delphi-lazarus-free-pascal/), [Laz Planet](https://lazplanet.gitlab.io/) and [Delphi Basics](https://delphibasics.co.uk/).
