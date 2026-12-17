@@ -2,88 +2,52 @@ program ComplexExample;
 
 {$mode objfpc}{$H+}{$J-}
 
-{ ComplexExample demonstrating ArgParser features:
-  - options: boolean, string, integer, float
-  - multiple occurrences (repeatable option)
-  - arrays and greedy positionals (NArgs = -1)
-  - leftovers handling using `--`
-  - ParseKnownArgs usage
-  - help and usage
-
-  Example usage:
-    .\ComplexExample.exe -v -n 3 -I include1 -I include2 --threshold 0.75 fileA fileB -- --not-parsed token
-}
-
 uses
-  SysUtils, ArgParser, Types;
+  SysUtils, Types, ArgParser;
+
+procedure PrintList(const Title: string; const Items: TStringDynArray);
+var
+  Item: string;
+begin
+  if Length(Items) = 0 then Exit;
+  WriteLn(Title, ' (', Length(Items), '):');
+  for Item in Items do WriteLn('  ', Item);
+end;
 
 var
-  P: TArgParser;
-  files: TStringDynArray;
-  includes: TStringDynArray;
-  leftovers: TStringDynArray;
-  i: Integer;
+  Parser: TArgParser;
 begin
-  P.Init;
-  try
-    P.SetUsage('ComplexExample [options] <files>');
+  Parser.Init;
+  Parser.SetUsage('ComplexExample [options] <files>... [-- <args>...]');
+  Parser.AddBoolean('v', 'verbose', 'Show extra details');
+  Parser.AddString('o', 'output', 'Output file (default: out.txt)', 'out.txt');
+  Parser.AddInteger('n', 'count', 'Number of iterations', 1);
+  Parser.AddFloat('t', 'threshold', 'Minimum score', 0.5);
+  // Each -I contributes one path, even if the path contains a comma.
+  Parser.AddString('I', 'include', 'Include directory');
+  Parser.SetAllowMultiple('include', True);
+  Parser.AddPositional('files', atArray, 'Input files', '', True, -1);
 
-    // Common options
-    P.AddBoolean('h','help','Show this help message and exit');
-    P.AddBoolean('v','verbose','Enable verbose logging');
-    P.AddString('o','output','Output file', 'out.txt');
-    P.AddInteger('n','count','Number of iterations', 1);
-    P.AddFloat('t','threshold','Threshold value', 0.5);
-
-    // Repeatable include paths (allow multiple occurrences)
-    P.AddString('I','include','Add an include path', '');
-    P.SetAllowMultiple('include', True);
-
-    // A switch that collects unknown tokens (ParseKnownArgs demo)
-    P.AddBoolean('k','known','Only parse known args (debug)');
-
-    // Greedy positional for files
-    P.AddPositional('files', atArray, 'Input files to process', '', True, -1);
-
-    // Parse, collect leftovers (tokens after `--` are preserved)
-    P.ParseCommandLine;
-    leftovers := P.Leftovers;
-
-    // Show help first if requested
-    if P.GetBoolean('help') then
-    begin
-      P.ShowHelp;
-      Exit;
-    end;
-
-    // After help, handle parse errors
-    if P.HasError then
-    begin
-      Writeln('Error: ', P.Error);
-      P.ShowUsage;
-      Exit;
-    end;
-
-    Writeln('Verbose: ', BoolToStr(P.GetBoolean('verbose'), True));
-    Writeln('Output: ', P.GetString('output'));
-    Writeln('Count: ', P.GetInteger('count'));
-    Writeln('Threshold: ', P.GetFloat('threshold'));
-
-    includes := P.GetAllString('include');
-    Writeln('Includes (count=', Length(includes), '):');
-    for i := 0 to High(includes) do
-      Writeln('  ', includes[i]);
-
-    files := P.GetArray('files');
-    Writeln('Files (count=', Length(files), '):');
-    for i := 0 to High(files) do
-      Writeln('  ', files[i]);
-
-    Writeln('Leftovers (count=', Length(leftovers), '):');
-    for i := 0 to High(leftovers) do
-      Writeln('  ', leftovers[i]);
-
-  finally
-    P.Done;
+  Parser.ParseCommandLine;
+  if Parser.HasError then
+  begin
+    WriteLn(StdErr, 'Error: ', Parser.Error);
+    WriteLn(StdErr, Parser.FormatUsage);
+    WriteLn(StdErr, 'Try --help for details.');
+    ExitCode := 2;
+    Exit;
   end;
+  if Parser.GetBoolean('help') then
+  begin
+    Parser.ShowHelp;
+    Exit;
+  end;
+
+  WriteLn('Output: ', Parser.GetString('output'));
+  WriteLn('Count: ', Parser.GetInteger('count'));
+  WriteLn('Threshold: ', FloatToStr(Parser.GetFloat('threshold')));
+  if Parser.GetBoolean('verbose') then WriteLn('Verbose mode enabled.');
+  PrintList('Includes', Parser.GetAllString('include'));
+  PrintList('Files', Parser.GetArray('files'));
+  PrintList('Forwarded', Parser.Leftovers);
 end.

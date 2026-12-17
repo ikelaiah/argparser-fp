@@ -4,6 +4,32 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
+## [0.8.0] - 2026-12-18
+
+You can now parse an argument array with the same rules as the command line, return formatted help as a string, and reuse the parser after displaying help. If you collect repeated options, review the migration notes below.
+
+### Added
+
+- `ParseArgs` accepts an array in strict mode. All four parsing methods now use the same separator, validation and forwarding rules.
+- `FormatHelp` and `FormatUsage` return strings for tests, logs or custom output. Help includes value types, numeric defaults, repeatable options and a separate arguments section.
+- `Parser.SplitCombinedShorts` controls short groups per parser. Attached integer values such as `-c42` are recognized.
+- The revised [guide](docs/ArgParser.md) and [cheat sheet](docs/cheat-sheet.md) include working examples. New [executable checks](tests/CheckExamples.ps1) compile the sample programs and verify their output.
+
+### Fixed
+
+- Built-in help works without registration and skips the final required-argument check. Showing help or usage preserves parser state.
+- Typed getters honor defaults, including positional defaults. Boolean negation works in strict and known parsing. Integer overflow produces a parse error.
+- Forwarded arguments stay intact after `--`. Known parsing returns the same leftovers through the property and output parameter.
+- Reinitializing or copying a parser no longer shares ownership of a manually allocated lookup list.
+- The Lazarus package includes both source units. Both test runner entry points now run the same 50 tests.
+
+### Migration from 0.7.0
+
+- Call `SetAllowMultiple('tag', True)` after registering an option if you use `GetAll*` to read **every** occurrence. Previously the implementation kept all occurrences even when accumulation was disabled. Single getters still return the last value.
+- Omit an optional switch to use its default. Supplying a non-boolean switch without a value now reports an error.
+- Names are case-insensitive. Duplicate names, conflicting short switches and malformed positional defaults raise `EArgumentException` during registration. Registering `-h, --help` again as a boolean still works and replaces its description.
+- The examples send invalid-input diagnostics to standard error and return 2. The unused `--known` flag in ComplexExample has been removed. See the [wrapper example](docs/ArgParser.md#test-a-wrapper-without-launching-a-process) for known parsing.
+
 ## [0.7.0] - 2025-10-01
 
 Changed

@@ -1,61 +1,45 @@
 program MyApp;
 
+{$mode objfpc}{$H+}{$J-}
+
 uses
-  SysUtils,
-  ArgParser;
+  Types, ArgParser;
 
 var
   Parser: TArgParser;
-  i: integer;
-
+  Tags: TStringDynArray;
+  I: Integer;
 begin
-  // Initialize
   Parser.Init;
-  Parser.SetUsage('MyApp [options]');
+  Parser.SetUsage('MyApp --file <text> [options]');
+  Parser.AddString('f', 'file', 'Input file', '', True);
+  Parser.AddInteger('c', 'count', 'Number of copies', 5);
+  Parser.AddArray('t', 'tags', 'Comma-separated labels');
+  Parser.AddBoolean('v', 'verbose', 'Show extra details');
 
-  // Add options using convenience methods
-  Parser.AddInteger('c', 'count', 'Set count value', 5);
-  Parser.AddBoolean('v', 'verbose', 'Enable verbose mode');
-  Parser.AddString('f', 'file', 'Specify a file path', '', True); // Required
-  Parser.AddArray('t', 'tags', 'Comma-separated list of tags');   // Add array option
-  Parser.AddBoolean('h', 'help', 'Show this help message');
-
-  // Parse command line arguments with one call
   Parser.ParseCommandLine;
-
   if Parser.HasError then
   begin
-    Writeln('Error: ', Parser.Error);
-    Parser.ShowUsage;
+    WriteLn(StdErr, 'Error: ', Parser.Error);
+    WriteLn(StdErr, Parser.FormatUsage);
+    WriteLn(StdErr, 'Try --help for details.');
+    ExitCode := 2;
     Exit;
   end;
-
-  // Show help if requested
   if Parser.GetBoolean('help') then
   begin
     Parser.ShowHelp;
     Exit;
   end;
 
-  // Access parsed values
-  Writeln('Count: ', Parser.GetInteger('count'));
-  Writeln('File: ', Parser.GetString('file'));
-
-  // Display array values if provided
-  if Length(Parser.GetArray('tags')) > 0 then
+  WriteLn('File: ', Parser.GetString('file'));
+  WriteLn('Count: ', Parser.GetInteger('count'));
+  Tags := Parser.GetArray('tags');
+  if Length(Tags) > 0 then
   begin
-    Write('Tags: ');
-    for i := 0 to High(Parser.GetArray('tags')) do
-    begin
-      Write(Parser.GetArray('tags')[i]);
-      if i < High(Parser.GetArray('tags')) then
-        Write(', ');
-    end;
-    Writeln;
+    Write('Tags: ', Tags[0]);
+    for I := 1 to High(Tags) do Write(', ', Tags[I]);
+    WriteLn;
   end;
-
-  if Parser.GetBoolean('verbose') then
-    Writeln('Verbose mode is ON');
-
-  Writeln('Done.');
+  if Parser.GetBoolean('verbose') then WriteLn('Verbose mode enabled.');
 end.

@@ -1,309 +1,133 @@
-# 🌿 ArgParser-FP: A simple command-line argument parser for Free Pascal
+# ArgParser-FP
 
-[![FPC](https://img.shields.io/badge/Free%20Pascal-3.2.2-blue.svg)](https://www.freepascal.org/)
-[![Lazarus](https://img.shields.io/badge/Lazarus-4.0+-blue.svg)](https://www.lazarus-ide.org/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.md)
-[![Documentation](https://img.shields.io/badge/Docs-Available-brightgreen.svg)](docs/)
-[![Version](https://img.shields.io/badge/Version-0.7.0-blueviolet.svg)](https://github.com/ikelaiah/argparser-fp/releases)
+[![Version](https://img.shields.io/badge/Version-0.8.0-blueviolet.svg)](https://github.com/ikelaiah/argparser-fp/releases/tag/v0.8.0)
 [![Part of FP Toolkit](https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg)](https://ikelaiah.github.io/fp-toolkit/)
 
-A lightweight, record-based command-line argument parser for Free Pascal. `ArgParser-FP` is designed for small to medium console applications, offering a clean API to handle arguments with minimal setup.
+Define a command line in Free Pascal. Read typed values, generate aligned help, and pass arguments through to another program. The library consists of two Pascal units and uses the standard runtime.
 
-**Why use ArgParser-FP**
+[User guide](docs/ArgParser.md) · [Cheat sheet](docs/cheat-sheet.md) · [Examples](examples/) · [Changes](CHANGELOG.md) · [MIT license](LICENSE.md)
 
-- Small, dependency-free, and focused on console apps built with Free Pascal.
+## Try it with a file name
 
-- Compact API: define options, parse once, and retrieve typed values.
+From the repository root, compile [MyApp](examples/MyApp/MyApp.pas) with Free Pascal 3.2.2 or later. The example prints the parsed values, so you can use any file name.
 
-**Quickstart — run in under 30 seconds**
-
-1. Copy both `src/ArgParser.pas` and `src/ArgTokenizer.pas` into your project folder, and add `ArgParser` to `uses`.
-
-2. Save this minimal program as `quick.pas` and compile:
-
-```pascal
-program Quick;
-
-uses ArgParser, SysUtils;
-
-var 
-  P: TArgParser;
-begin
-  P.Init;
-  P.AddBoolean('h','help','Show this help message');
-  P.AddString('f','file','Input file','',True);
-  
-  P.ParseCommandLine;
-  
-  if P.HasError then
-  begin
-    Writeln('Error: ', P.Error);
-    P.ShowUsage;
-    Exit;
-  end;
-  
-  if P.GetBoolean('help') then 
-  begin
-    P.ShowHelp;
-    Exit;
-  end;
-  
-  Writeln('File=',P.GetString('file'));
-end.
-```
-
-Build & run (PowerShell):
+**PowerShell**
 
 ```powershell
-fpc quick.pas
-.\quick.exe --help
+fpc -Fusrc -FE. examples/MyApp/MyApp.pas
+.\MyApp.exe -f draft.md --tags=notes,review -v
 ```
 
-More examples and full docs are below. If you like short, clear APIs, try the `examples/` folder.
+**Linux**
 
+```sh
+fpc -Fusrc -FE. examples/MyApp/MyApp.pas
+./MyApp -f draft.md --tags=notes,review -v
+```
 
-## ✨ Features
+```text
+File: draft.md
+Count: 5
+Tags: notes, review
+Verbose mode enabled.
+```
 
-- **Type-Safe Parsing:** Natively parse strings, integers, floats, booleans, and arrays.
-- **Flexible Syntax:** Support for multiple argument formats:
-  - Short options: `-f input.txt` or `-finput.txt`
-  - Boolean flags: `--verbose` or `--verbose=true/false`
-- **Automatic Help Text:** Generates `--help` and usage text from your option definitions.
-- **Required Options:** Enforce mandatory arguments.
-- **Default Values:** Provide default values for optional arguments.
+Where did the 5 come from? `AddInteger('c', 'count', 'Number of copies', 5)` sets the default. Run the same command with `-c 2` to override it, or use `--help` to see the choices.
 
+```text
+Usage: MyApp --file <text> [options]
 
-Here is a complete example of a simple application:
+Options:
+  -h, --help             Show this help message
+  -f, --file <text>      Input file (required)
+  -c, --count <int>      Number of copies (default: 5)
+  -t, --tags <item,...>  Comma-separated labels
+  -v, --verbose          Show extra details
+```
+
+## Add it to your program
+
+Point FPC at `src` with `-Fusrc`, or copy [ArgParser.pas](src/ArgParser.pas) and [ArgTokenizer.pas](src/ArgTokenizer.pas) next to your program. In Lazarus you can also open the [package](packages/lazarus/argparser_fp.lpk) and add it to your project dependencies.
+
+This is the complete [SimpleTool](examples/SimpleTool/SimpleTool.pas) example. `Init` supplies `-h` and `--help`. Your program chooses when to print help or return an error.
 
 ```pascal
-// File: examples/MyApp/MyApp.pas
-program MyApp;
+program SimpleTool;
+
+{$mode objfpc}{$H+}{$J-}
 
 uses
-  SysUtils,
   ArgParser;
 
 var
   Parser: TArgParser;
-  i: integer;
-
 begin
-  // Initialize
   Parser.Init;
-  Parser.SetUsage('MyApp [options]');
+  Parser.SetUsage('SimpleTool --input <text> [options]');
+  Parser.AddString('i', 'input', 'Path to the input file', '', True);
+  Parser.AddBoolean('v', 'verbose', 'Show extra details');
 
-  // Add options using convenience methods
-  Parser.AddInteger('c', 'count', 'Set count value', 5);
-  Parser.AddBoolean('v', 'verbose', 'Enable verbose mode');
-  Parser.AddString('f', 'file', 'Specify a file path', '', True); // Required
-  Parser.AddArray('t', 'tags', 'Comma-separated list of tags');   // Add array option
-  Parser.AddBoolean('h', 'help', 'Show this help message');
-
-  // Parse command line arguments with one call
-
+  Parser.ParseCommandLine;
   if Parser.HasError then
   begin
-    Writeln('Error: ', Parser.Error);
-    Parser.ShowUsage;
+    WriteLn(StdErr, 'Error: ', Parser.Error);
+    WriteLn(StdErr, Parser.FormatUsage);
+    WriteLn(StdErr, 'Try --help for details.');
+    ExitCode := 2;
     Exit;
   end;
-
-  // Show help if requested
   if Parser.GetBoolean('help') then
   begin
     Parser.ShowHelp;
     Exit;
   end;
 
-  // Access parsed values
-  Writeln('Count: ', Parser.GetInteger('count'));
-  Writeln('File: ', Parser.GetString('file'));
-
-  // Display array values if provided
-  if Length(Parser.GetArray('tags')) > 0 then
-  begin
-    Write('Tags: ');
-    for i := 0 to High(Parser.GetArray('tags')) do
-    begin
-      Write(Parser.GetArray('tags')[i]);
-      if i < High(Parser.GetArray('tags')) then
-        Write(', ');
-    end;
-    Writeln;
-  end;
-
-  if Parser.GetBoolean('verbose') then
-    Writeln('Verbose mode is ON');
-
-  Writeln('Done.');
+  WriteLn('Input: ', Parser.GetString('input'));
+  if Parser.GetBoolean('verbose') then WriteLn('Verbose mode enabled.');
 end.
 ```
 
-Compile and run the application with --help to see the auto-generated documentation:
+Save it as `SimpleTool.pas` in the repository root and run `fpc -Fusrc SimpleTool.pas`. Try `--input "field notes.txt" -v`, then `--help`, then omit the input to see the diagnostic. The examples return 0 for success or help and 2 for invalid arguments.
 
-```bash
-fpc MyApp.pas
-./MyApp --help
-```
-
-Output:
+## Follow an argument through the parser
 
 ```text
-Usage: MyApp [options]
-
-Options:
-  -h, --help     Show this help message
-  -c, --count    Set count value
-  -v, --verbose  Enable verbose mode
-  -f, --file     Specify a file path (required)
-  -t, --tags     Comma-separated list of tags
-  
-Note: the help printer (`ShowHelp`) automatically appends " (required)" to the
-help text for any option or positional argument marked `Required = True`.
+ComplexExample  -I src -I vendor  -n 3  main.pas util.pas  --  -O2
+                └───────┬──────┘  └─┬┘  └───────┬───────┘      └┬┘
+                        │           │           │               │
+                  repeated text  integer positional list    forwarded
 ```
 
-Example Usage
+| Read it with | Result |
+| --- | --- |
+| `GetAllString('include')` | `['src', 'vendor']` |
+| `GetInteger('count')` | `3` |
+| `GetArray('files')` | `['main.pas', 'util.pas']` |
+| `Leftovers` | `['-O2']` |
 
-```bash
-# Traditional format
-./MyApp --file input.txt --count 10 --verbose
+The first `--` ends parsing. Everything after it keeps its original spelling and order.
 
-# Equals format
-./MyApp --file=input.txt --count=10 --verbose=true
+## Pick an example
 
-# Mixed formats
-./MyApp --file=input.txt -v --count 10
+| If you want to… | Start with |
+| --- | --- |
+| Require an input and handle errors | [SimpleTool](examples/SimpleTool/SimpleTool.pas) |
+| Accept a list, a flag and an integer with a default | [MyApp](examples/MyApp/MyApp.pas) |
+| Read several file names and forward arguments | [PositionalExample](examples/PositionalExample/PositionalExample.pas) |
+| Combine repeated paths, a floating-point threshold and files | [ComplexExample](examples/ComplexExample/ComplexExample.pas) |
+| Parse an array in a test or a wrapper | [Choose a parsing method](docs/ArgParser.md#choose-a-parsing-method) |
+
+## Develop and test
+
+[ArgTokenizer](src/ArgTokenizer.pas) recognizes the shape of each argument. [ArgParser](src/ArgParser.pas) matches definitions, converts values, checks required arguments and formats output. See the [maintainer notes](CONTRIBUTING.md) for the test layout and build checks.
+
+With FPCUnit installed, run these commands from the repository root. In PowerShell use `.\TestRunner.exe` for the second command.
+
+```sh
+fpc -B -Fusrc -FE. tests/TestRunner.lpr
+./TestRunner -a --format=plain
 ```
 
-Additional notes: quote arguments containing spaces according to your shell's rules.
+## Acknowledgments
 
-## ⚠️ Common Pitfalls
-
-- **Standalone tokens without a preceding option**
-  - A token not starting with `-` must be the value of the previous option. Otherwise it triggers `Invalid argument format: <token>`.
-
-- **Boolean flags and values**
-  - Presence sets to true: `--verbose` ⇒ true.
-  - If you need an explicit value, use `--verbose=true|false` or `-v=false`. Writing `--verbose false` treats `false` as a separate token and will fail.
-
-- **Short combined flags**
-  - The tokenizer's default policy (controlled by `SplitCombinedShorts` in `src/ArgTokenizer.pas`) will split small all-alpha combined shorts like `-abc` into separate flags `-a -b -c`. Mixed or numeric groups (for example `-a1b`) are preserved as a single token. Set `SplitCombinedShorts := False` if you prefer conservative behavior.
-
-- **PowerShell split quirk (Windows)**
-  - PowerShell may split `-finput.txt` into two tokens: `-finput` and `.txt`. The parser reattaches `.txt` for string options so the value becomes `input.txt`.
-
-- **Single dash and negative numbers**
-  - A single dash token `-` is preserved as a positional token (commonly used to mean stdin). Numeric tokens that start with `-` such as `-1` are treated as positional values unless an option matching that token exists.
-
-  Examples:
-
-  - Read from stdin: mytool - input.txt   # '-' preserved as a positional (stdin)
-  - Negative numeric positional: mytool process -1  # '-1' is a positional value, not an option
-
-- **Arrays are comma-separated**
-  - Use a single token like `--list=a,b,c`. If values contain spaces, quote according to your shell.
-
--- separator and leftovers
-
-`ParseCommandLine` now detects a `--` separator automatically. Any tokens after a `--` are not parsed as options and are returned to the caller via the `Leftovers` property. This simplifies the common call-site: you can call `ParseCommandLine` and then inspect `Parser.Leftovers` to forward any remaining arguments.
-
-Examples:
-
-```pascal
-var
-  Parser: TArgParser;
-  leftovers: TStringDynArray;
-begin
-  Parser.Init;
-  try
-    Parser.AddBoolean('v','verbose','Enable verbose');
-    Parser.ParseCommandLine;
-    leftovers := Parser.Leftovers; // tokens after `--`, if any
-  finally
-    Parser.Done;
-  end;
-end;
-```
-
-**Important**: the parser no longer prints help or exits during parsing. The presence of `-h`/`--help` sets the built-in `help` flag; after calling `ParseCommandLine` your program should check `Parser.HasError` and `Parser.GetBoolean('help')` and then call `Parser.ShowUsage` or `Parser.ShowHelp` and exit if appropriate. This prevents the parser from freeing internal resources unexpectedly while your program continues running.
-
-**Additional notes**
-
-- Boolean negation: long boolean options also support a `--no-<name>` form to explicitly set a boolean flag to False. Example: `--no-verbose`.
-- Positional arguments: `AddPositional` creates ordered (positional) arguments. Use the optional `NArgs` parameter to control how many tokens a positional consumes:
-  - `NArgs = 0` (default): single token
-  - `NArgs = -1`: greedy mode (consume all remaining tokens until next option or end)
-  - Note: Values >0 are accepted but currently behave as 0 (single token)
-- AllowMultiple / GetAll*: For options that can appear multiple times (for example `--tag a --tag b`), use the `GetAll*` helpers (e.g., `GetAllString`, `GetAllArray`) to retrieve every occurrence in the order parsed.
-
-For deeper details and examples, see the [Beginner's Guide](docs/ArgParser.md#9-parsing-rules-and-behavior) and the [Cheat Sheet](docs/cheat-sheet.md#examples-tokens-and-args-arrays).
-
-## 📖 System Requirements
-
-- **Compiler**: FPC 3.2.2+
-- **IDE**: Lazarus 4.0+ (recommended, for running the examples and tests)
-- **Platforms**: Windows, Linux (cross-platform by design)
-- **Dependencies**: None. Uses only standard FPC RTL units.
-
-## 📦 Installation
-
-1. Copy both `src/ArgParser.pas` and `src/ArgTokenizer.pas` into your project folder, and add `ArgParser` to `uses`.
-2. Compile with FPC:
-
-```bash
-fpc MyProgram.pas
-```
-
-## 📚 API Reference
-
-For detailed documentation on all available procedures and functions, please see the **[Beginner's Guide](docs/ArgParser.md)** and the **[Cheat Sheet](docs/cheat-sheet.md)**.
-
-## ✅ Testing
-
-1. Open the `TestRunner.lpi` using Lazarus IDE
-2. Compile the project
-3. Run the Test Runner:
-
-```bash
-cd tests
-./TestRunner.exe -a --format=plain
-```
-
-Note: v0.4.0 introduced a dedicated `ArgTokenizer` unit and focused tokenizer unit tests (`tests/ArgTokenizer.Test.pas`) to validate token shapes and normalization rules.
-
-### What's new in v0.7.0
-
-- **Code Simplification**: Refactored internal implementation to reduce complexity and remove duplicate code patterns without losing any functionality.
-- **Helper Functions**: Introduced helper functions for common operations like TArgValue initialization and array management to reduce repetitive code.
-- **Cleaner Type Parsing**: Split the complex `ParseValue` method into focused type-specific parsing functions for better maintainability.
-- **Simplified Tokenizer**: Extracted helper functions in ArgTokenizer to improve code readability and reduce complexity.
-- **Streamlined Methods**: Consolidated duplicate initialization patterns in `AddXXX` methods and simplified array operations throughout the codebase.
-- **Improved Error Messages**: Fixed misleading error messages for missing required positional arguments to follow standard CLI conventions.
-
-Note (v0.7.0): This release contains internal simplifications, refactoring, and improved error messaging. All public APIs remain unchanged and fully backward compatible.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-1. Fork the Project
-2. Create your Feature Branch (git checkout -b feature/AmazingFeature)
-3. Commit your Changes (git commit -m 'Add some AmazingFeature')
-4. Push to the Branch (git push origin feature/AmazingFeature)
-5. Open a Pull Request
-
-## ⚖️ License
-
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
-
-
-## 🙏 Acknowledgments
-
-- [Free Pascal Dev Team](https://www.freepascal.org/) for the Pascal compiler.
-- [Lazarus IDE Team](https://www.lazarus-ide.org/) for such an amazing IDE.
-- The kind and helpful individuals on various online platforms such as:
-  - [Unofficial Free Pascal discord server](https://discord.com/channels/570025060312547359/570091337173696513).
-  - [Free Pascal & Lazarus forum](https://forum.lazarus.freepascal.org/index.php).
-  - [Tweaking4All Delphi, Lazarus, Free Pascal forum](https://www.tweaking4all.com/forum/delphi-lazarus-free-pascal/).
-  - [Laz Planet - Blogspot](https://lazplanet.blogspot.com/) / [Laz Planet - GitLab](https://lazplanet.gitlab.io/).
-  - [Delphi Basics](https://delphibasics.co.uk/index.html).
+Thanks to the [Free Pascal](https://www.freepascal.org/) and [Lazarus](https://www.lazarus-ide.org/) teams and the people who share their work on the [Free Pascal forum](https://forum.lazarus.freepascal.org/), [Discord](https://discord.com/channels/570025060312547359/570091337173696513), [Tweaking4All](https://www.tweaking4all.com/forum/delphi-lazarus-free-pascal/), [Laz Planet](https://lazplanet.gitlab.io/) and [Delphi Basics](https://delphibasics.co.uk/).

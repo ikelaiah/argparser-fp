@@ -1,47 +1,33 @@
 program SimpleTool;
 
+{$mode objfpc}{$H+}{$J-}
+
 uses
   ArgParser;
 
 var
   Parser: TArgParser;
-  InputFile: string;
-  Verbose: Boolean;
-
 begin
-  // 1. Initialize the parser
   Parser.Init;
-  Parser.SetUsage('mytool [options] <input-file>');
+  Parser.SetUsage('SimpleTool --input <text> [options]');
+  Parser.AddString('i', 'input', 'Path to the input file', '', True);
+  Parser.AddBoolean('v', 'verbose', 'Show extra details');
 
-  // 2. Define options
-  Parser.AddBoolean('h', 'help', 'Show this help message');
-  Parser.AddString('i', 'input', 'Input file path', '', True);
-  Parser.AddBoolean('v', 'verbose', 'Enable verbose output');
-
-  // 3. Parse arguments
   Parser.ParseCommandLine;
-
-  // 4. Handle help and errors
+  if Parser.HasError then
+  begin
+    WriteLn(StdErr, 'Error: ', Parser.Error);
+    WriteLn(StdErr, Parser.FormatUsage);
+    WriteLn(StdErr, 'Try --help for details.');
+    ExitCode := 2;
+    Exit;
+  end;
   if Parser.GetBoolean('help') then
   begin
     Parser.ShowHelp;
     Exit;
   end;
 
-  if Parser.HasError then
-  begin
-    WriteLn('Error: ', Parser.Error);
-    Parser.ShowUsage;
-    Exit;
-  end;
-
-
-
-  // 5. Access parsed values
-  InputFile := Parser.GetString('input');
-  Verbose := Parser.GetBoolean('verbose');
-
-  WriteLn('Input File: ', InputFile);
-  if Verbose then
-    WriteLn('Verbose mode enabled.');
+  WriteLn('Input: ', Parser.GetString('input'));
+  if Parser.GetBoolean('verbose') then WriteLn('Verbose mode enabled.');
 end.

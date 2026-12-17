@@ -18,6 +18,8 @@ type
     procedure Test06_CombinedShortsAndInline;
     procedure Test07_CombinedShortsCornerCases;
     procedure Test08_SingleDashAndNegativeNumber;
+    procedure TestAttachedInteger;
+    procedure TestEmptyAndEmbeddedEquals;
   end;
 
 implementation
@@ -138,6 +140,30 @@ begin
   CheckEquals('-1', toks[0].ValueStr);
   CheckEquals(Integer(tkOption), Integer(toks[1].Kind));
   CheckEquals('--opt', toks[1].OptName);
+end;
+
+procedure TTestTokenizer.TestAttachedInteger;
+var
+  Tokens: TArgTokenArray;
+begin
+  Tokens := TokenizeArgs(['-c42']);
+  CheckEquals(1, Length(Tokens));
+  CheckEquals('-c42', Tokens[0].Raw);
+  CheckEquals('-c', Tokens[0].OptName);
+  CheckTrue(Tokens[0].HasValue);
+  CheckEquals('42', Tokens[0].ValueStr);
+end;
+
+procedure TTestTokenizer.TestEmptyAndEmbeddedEquals;
+var
+  Tokens: TArgTokenArray;
+begin
+  Tokens := TokenizeArgs(['--name=', '--key=a=b', '']);
+  CheckEquals(3, Length(Tokens));
+  CheckTrue(Tokens[0].HasValue);
+  CheckEquals('', Tokens[0].ValueStr);
+  CheckEquals('a=b', Tokens[1].ValueStr);
+  CheckEquals(Ord(tkPositional), Ord(Tokens[2].Kind));
 end;
 
 initialization

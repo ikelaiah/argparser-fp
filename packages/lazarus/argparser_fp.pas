@@ -8,7 +8,7 @@ unit argparser_fp;
 interface
 
 uses
-  ArgParser;
+  ArgParser, ArgTokenizer;
 
 implementation
 

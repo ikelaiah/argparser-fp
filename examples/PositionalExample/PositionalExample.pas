@@ -2,74 +2,43 @@ program PositionalExample;
 
 {$mode objfpc}{$H+}{$J-}
 
-{
-  Improved example showing:
-  - How to read actual command-line arguments (ParamStrToArray)
-  - How to split arguments at `--` so everything after is treated as leftover
-  - How to use a greedy positional (NArgs = -1) to capture multiple files
-  - How to use ParseKnownArgs to collect unknown tokens
-
-  Usage examples (PowerShell):
-    # All tokens parsed as options/positionals
-    .\PositionalExample.exe --verbose fileA fileB
-
-    # Use `--` to pass-through tokens that should not be parsed
-    .\PositionalExample.exe --verbose -- --notopt fileA
-}
-
 uses
-  SysUtils, ArgParser, Types;
+  Types, ArgParser;
+
+procedure PrintList(const Title: string; const Items: TStringDynArray);
+var
+  Item: string;
+begin
+  if Length(Items) = 0 then Exit;
+  WriteLn(Title, ' (', Length(Items), '):');
+  for Item in Items do WriteLn('  ', Item);
+end;
 
 var
-  P: TArgParser;
-  Args, LeftArgs, RightArgs, leftovers: TStringDynArray;
-  files: TStringDynArray;
-  i, dashIdx: Integer;
-
+  Parser: TArgParser;
 begin
-  P.Init;
-  try
-    P.SetUsage('PositionalExample [options] <files>');
+  Parser.Init;
+  Parser.SetUsage('PositionalExample [options] <files>... [-- <args>...]');
+  Parser.AddBoolean('v', 'verbose', 'Show extra details');
+  // -1 collects consecutive file names into one array.
+  Parser.AddPositional('files', atArray, 'Input files', '', True, -1);
 
-    // Define a greedy positional 'files' that consumes the rest when present
-    P.AddPositional('files', atArray, 'Files to process', '', True, -1);
-    P.AddBoolean('v','verbose','Enable verbose mode');
-    P.AddBoolean('h','help','Show this help message');
-
-  // Parse the program command-line and collect leftovers (tokens after `--` are included)
-  // New simpler API: ParseCommandLine automatically supports `--` and leftovers
-  P.ParseCommandLine;
-  leftovers := P.Leftovers;
-
-    // Handle help requests first so help can be displayed even when required
-    // positionals/options are missing (e.g. `-h` should not trigger "missing"
-    // errors).
-    if P.GetBoolean('help') then
-    begin
-      P.ShowHelp;
-      Exit;
-    end;
-
-    // Handle parse errors after help handling
-    if P.HasError then
-    begin
-      Writeln('Error: ', P.Error);
-      P.ShowUsage;
-      Exit;
-    end;
-
-    // Print results
-    Writeln('Verbose: ', BoolToStr(P.GetBoolean('verbose'), True));
-    files := P.GetArray('files');
-    Writeln('Files (count=', Length(files), '):');
-    for i := 0 to High(files) do
-      Writeln('  ', files[i]);
-
-    Writeln('Leftovers (count=', Length(leftovers), '):');
-    for i := 0 to High(leftovers) do
-      Writeln('  ', leftovers[i]);
-
-  finally
-    P.Done;
+  Parser.ParseCommandLine;
+  if Parser.HasError then
+  begin
+    WriteLn(StdErr, 'Error: ', Parser.Error);
+    WriteLn(StdErr, Parser.FormatUsage);
+    WriteLn(StdErr, 'Try --help for details.');
+    ExitCode := 2;
+    Exit;
   end;
+  if Parser.GetBoolean('help') then
+  begin
+    Parser.ShowHelp;
+    Exit;
+  end;
+
+  if Parser.GetBoolean('verbose') then WriteLn('Verbose mode enabled.');
+  PrintList('Files', Parser.GetArray('files'));
+  PrintList('Forwarded', Parser.Leftovers);
 end.

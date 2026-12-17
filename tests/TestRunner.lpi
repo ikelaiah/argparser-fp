@@ -89,9 +89,6 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="LCL"/>
-      </Item>
-      <Item>
         <PackageName Value="FCL"/>
       </Item>
     </RequiredPackages>
@@ -101,7 +98,15 @@
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
-        <Filename Value="testcase.pas"/>
+        <Filename Value="ArgParser.Test.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="ArgParser.Usage.Test.pas"/>
+        <IsPartOfProject Value="True"/>
+      </Unit>
+      <Unit>
+        <Filename Value="ArgTokenizer.Test.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>
     </Units>

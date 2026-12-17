@@ -3,27 +3,16 @@ program TestRunner;
 {$mode objfpc}{$H+}{$J-}
 
 uses
-  Classes
-  , consoletestrunner
-  , ArgParser.Test
-  , ArgTokenizer.Test;
-
-type
-
-  { TMyTestRunner }
-
-  TMyTestRunner = class(TTestRunner)
-  protected
-  // override the protected methods of TTestRunner to customize its behavior
-  end;
+  consoletestrunner, ArgParser.Test, ArgParser.Usage.Test, ArgTokenizer.Test;
 
 var
-  Application: TMyTestRunner;
-
+  Runner: TTestRunner;
 begin
-  Application := TMyTestRunner.Create(nil);
-  Application.Initialize;
-  Application.Title := 'FPCUnit Console test runner';
-  Application.Run;
-  Application.Free;
+  Runner := TTestRunner.Create(nil);
+  try
+    Runner.Initialize;
+    Runner.Run;
+  finally
+    Runner.Free;
+  end;
 end.

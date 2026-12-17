@@ -1,148 +1,59 @@
-# Contributing to ArgParser
+# Contributing to ArgParser-FP
 
-Thank you for your interest in contributing to ArgParser! We want to make contributing to this project as easy and transparent as possible.
+Start with the [quick start](README.md) and the [code of conduct](CODE_OF_CONDUCT.md). For a bug report, include the smallest option definitions and argument list that reproduce it, the expected and actual results, your OS and the output of `fpc -iV`. Discuss major API changes in an issue before opening a pull request.
 
-## 📝 Code of Conduct
+## Run the tests
 
-- Be respectful and inclusive
-- Use welcoming and inclusive language
-- Be collaborative
-- Focus on what is best for the community
-- Show empathy towards other community members
+Use Free Pascal 3.2.2 or later with FPCUnit. From the repository root, create a `lib` directory once. Git ignores files there. The following commands use PowerShell.
 
-## 🚀 Getting Started
-
-1. Fork the repository
-2. Clone your fork:
-
-   ```bash
-   git clone https://github.com/your-username/argparser-fp.git
-   ```
-3. Create a new branch:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-## 💻 Development Guidelines
-
-### Code Style
-
-#### Naming Conventions
-- `T` prefix for types (e.g., `TStringKit`, `TDictionary<K,V>`)
-- `I` prefix for interfaces (e.g., `IDictionary<K,V>`)
-- `F` prefix for private fields (e.g., `FCount`, `FBuckets`)
-- `A` prefix for parameters in documentation (e.g., `APath`, `AText`)
-- PascalCase for types, methods, and variables
-- UPPERCASE for constants
-
-#### Formatting
-- 2 spaces for indentation (no tabs)
-- No space before opening parenthesis in method calls
-- Space after commas in parameter lists
-- Operators surrounded by spaces (`a := b + c`)
-- Begin/end on new lines for procedures/functions
-- Begin/end on same line for control structures
-
-#### Documentation
-- Block comments for class/interface documentation
-- Line comments for implementation details
-- Document public methods using:
-  ```pascal
-  { @description Detailed description
-    @param ParamName Description
-    @return Description of return value }
-  ```
-- Comments should explain why, not what (the code should be self-documenting)
-
-#### Code Organization
-- Public methods first, then protected, then private
-- Group related methods together
-- Implementation details after interface
-- Local variables at the beginning of methods
-- Keep methods focused and small (ideally < 50 lines)
-
-#### Error Handling
-- Use exceptions for error conditions
-- Clean up resources in `finally` blocks
-- Provide meaningful error messages
-- Use custom exception types for specific error cases
-
-### Commit Messages
-
-- Use clear and meaningful commit messages
-- Start with a verb (Add, Fix, Update, etc.)
-- Reference issues when relevant
-
-Example:
-```
-Add string reverse function to TStringKit
-
-- Implement string reversal functionality
-- Add unit tests
-- Update documentation
-Fixes #123
+```powershell
+New-Item -ItemType Directory -Force lib
+fpc -B -gl -gh -Cr -Co -Fusrc -FUlib -FElib tests/TestRunner.lpr
+.\lib\TestRunner.exe -a --format=plain
 ```
 
-### Testing
+On Linux, use `mkdir -p lib` and `./lib/TestRunner -a --format=plain` with the same compiler command. The flags force a rebuild and enable line numbers, heap tracing, range checks and overflow checks. Check the failure count and the number of unfreed blocks.
 
-- Add unit tests for new functionality
-- Ensure all tests pass before submitting PR
-- Test on Windows (minimum requirement)
-- If possible, test on Linux/macOS
+For a focused run, replace `-a` with `--suite=TTestTokenizer`, `--suite=TTestParseArgs` or `--suite=TTestParserUsage`.
 
-### Documentation
+### Check the examples and manuals
 
-- Update README.md if needed
-- Add/update API documentation
-- Include examples for new features
-- Update changelog
+With PowerShell 7.3 or later and FPC on your path, run the optional integration checks.
 
-## 📋 Pull Request Process
-
-1. Update the README.md with details of changes if needed
-2. Update the documentation
-3. Add tests for new functionality
-4. Ensure the test suite passes
-5. Update the CHANGELOG.md
-6. Submit a pull request
-
-### Pull Request Title Format
-
-```
-[Type] Short description
-
-Types:
-- [Feature] - New functionality
-- [Fix] - Bug fixes
-- [Docs] - Documentation only
-- [Test] - Test-related changes
-- [Refactor] - Code refactoring
+```powershell
+pwsh -File tests/CheckExamples.ps1
 ```
 
-## 🐛 Reporting Issues
+The script compiles all four examples and the complete Pascal programs in the README and guide. It checks exit codes, standard output, standard error and selected transcripts. Build products go under `lib/example-checks`.
 
-- Use the issue tracker
-- Describe the bug or feature request clearly
-- Include code examples if relevant
-- Provide system information (OS, FPC version)
-- Follow the issue template
+### Build in Lazarus
 
-## 📚 Documentation Contributions
+Open [TestRunner.lpi](tests/TestRunner.lpi) and pass `-a --format=plain` as run parameters. To check the package and release build from PowerShell, run the following commands.
 
-We especially welcome documentation improvements:
-- Fix typos
-- Add examples
-- Clarify confusing sections
-- Add missing documentation
-- Translate documentation
+```powershell
+lazbuild --build-all packages/lazarus/argparser_fp.lpk
+lazbuild --build-mode=Release tests/TestRunner.lpi
+.\tests\TestRunner.exe -a --format=plain
+```
 
-## ⭐ Recognition
+## Where to make a change
 
-Contributors will be recognized in:
-- CONTRIBUTORS.md file
-- Release notes
-- Project documentation
+| Concern | Implementation | Tests |
+| --- | --- | --- |
+| Token shape, short groups and attached values | [ArgTokenizer.pas](src/ArgTokenizer.pas) | [ArgTokenizer.Test.pas](tests/ArgTokenizer.Test.pas) |
+| Registration, type conversion, default values and callbacks | [ArgParser.pas](src/ArgParser.pas) | [ArgParser.Test.pas](tests/ArgParser.Test.pas) |
+| Reusing a parser, diagnostics and formatting | [ArgParser.pas](src/ArgParser.pas) | [ArgParser.Usage.Test.pas](tests/ArgParser.Usage.Test.pas) |
 
-## 📄 License
+The parser separates the tail after `--` **before** tokenizing. This keeps forwarded arguments such as `-abc` intact. The tokenizer classifies words without knowing the registered options. The parser decides whether a word supplies a value or fills a positional.
 
-By contributing, you agree that your contributions will be licensed under the MIT License. 
+Each definition has a list of explicit values. Keeping defaults separate means `GetAll*`, callbacks and required checks all agree on which arguments the caller supplied. The definitions live in a managed array. When changing an existing entry, detach shared storage first so other copies of the record keep their settings.
+
+## Prepare a change
+
+1. Fork the repository and create a branch. For a fix, start with a failing test that calls a public parser method.
+2. Keep the library usable with the two source units and the standard runtime. Follow [EditorConfig](.editorconfig), use two spaces, PascalCase and the existing `T` and `F` prefixes. Explain decisions that a reader cannot infer from the code.
+3. Use `HasError` and `Error` for invalid input. Reserve exceptions for invalid definitions. Parsing must leave output and exit status to the calling program.
+4. Update the [guide](docs/ArgParser.md), [cheat sheet](docs/cheat-sheet.md) and [changelog](CHANGELOG.md) when behavior changes. Include migration instructions for existing callers.
+5. Run the relevant tests and `git diff --check`. Include the commands, platforms and results in your pull request. For changes to help or diagnostics, show the output a user will see.
+
+Contributions are covered by the [MIT license](LICENSE.md).
