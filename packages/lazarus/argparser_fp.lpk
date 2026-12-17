@@ -19,7 +19,7 @@
 
 A lightweight, record-based command-line argument parser for Free Pascal. `ArgParser-FP` is designed for small to medium console applications, offering a clean API to handle arguments with minimal setup."/>
     <License Value="MIT"/>
-    <Version Minor="8" Release="1"/>
+    <Version Minor="8" Release="2"/>
     <Files>
       <Item>
         <Filename Value="..\..\src\ArgParser.pas"/>

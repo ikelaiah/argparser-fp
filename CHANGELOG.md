@@ -4,11 +4,15 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
-## [Unreleased]
+## [0.8.2] - 2026-12-18
+
+GitHub Actions now publishes stable releases automatically after Windows, Linux and macOS pass CI on the tagged commit. The parser API and behavior are unchanged.
 
 ### Added
 
-- GitHub Actions publishes a release for a stable version tag after Windows, Linux and macOS pass CI. The release body comes from the matching changelog entry and omits the version heading.
+- For tags matching `vMAJOR.MINOR.PATCH`, the workflow uses the matching changelog entry as the release body and omits the version heading.
+- Publishing stops if the entry is missing, empty or duplicated, or if the tag has moved. Reruns leave existing releases unchanged.
+- The contributor guide explains how to preview release notes locally. CI tests the extraction on all three platforms.
 
 ## [0.8.1] - 2026-12-18
 

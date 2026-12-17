@@ -4,7 +4,7 @@
 [![Windows](https://img.shields.io/badge/Windows-0067B8.svg)](.github/workflows/build.yml)
 [![Linux](https://img.shields.io/badge/Linux-FCC624.svg)](.github/workflows/build.yml)
 [![macOS](https://img.shields.io/badge/macOS-333333.svg)](.github/workflows/build.yml)
-[![Version](https://img.shields.io/badge/Version-0.8.1-blueviolet.svg)](https://github.com/ikelaiah/argparser-fp/releases/tag/v0.8.1)
+[![Version](https://img.shields.io/badge/Version-0.8.2-blueviolet.svg)](https://github.com/ikelaiah/argparser-fp/releases/tag/v0.8.2)
 [![Part of FP Toolkit](https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg)](https://ikelaiah.github.io/fp-toolkit/)
 
 Define a command line in Free Pascal. Read typed values, generate aligned help, and pass arguments through to another program. The library consists of two Pascal units and uses the standard runtime.
