@@ -1,5 +1,6 @@
 # ArgParser-FP
 
+[![Build and test](https://github.com/ikelaiah/argparser-fp/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ikelaiah/argparser-fp/actions/workflows/build.yml)
 [![Version](https://img.shields.io/badge/Version-0.8.0-blueviolet.svg)](https://github.com/ikelaiah/argparser-fp/releases/tag/v0.8.0)
 [![Part of FP Toolkit](https://img.shields.io/badge/part%20of-FP%20Toolkit-1D3EC2.svg)](https://ikelaiah.github.io/fp-toolkit/)
 

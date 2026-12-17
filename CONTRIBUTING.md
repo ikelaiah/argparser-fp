@@ -4,6 +4,8 @@ Start with the [quick start](README.md) and the [code of conduct](CODE_OF_CONDUC
 
 ## Run the tests
 
+The [build and test workflow](.github/workflows/build.yml) runs on Windows and Linux for pushes, pull requests and manual runs. Each job builds the library, runs FPCUnit with runtime checks, and verifies the examples and documentation.
+
 Use Free Pascal 3.2.2 or later with FPCUnit. From the repository root, create a `lib` directory once. Git ignores files there. The following commands use PowerShell.
 
 ```powershell
@@ -18,7 +20,7 @@ For a focused run, replace `-a` with `--suite=TTestTokenizer`, `--suite=TTestPar
 
 ### Check the examples and manuals
 
-With PowerShell 7.3 or later and FPC on your path, run the optional integration checks.
+With PowerShell 7.3 or later and FPC on your path, run the same integration checks as CI.
 
 ```powershell
 pwsh -File tests/CheckExamples.ps1

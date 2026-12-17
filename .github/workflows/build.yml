@@ -1,0 +1,67 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install Free Pascal and FPCUnit on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+
+      - name: Install Free Pascal and FPCUnit on Windows
+        if: runner.os == 'Windows'
+        run: |
+          # The 64-bit Lazarus distribution bundles FPC 3.2.2 and FPCUnit.
+          $url = 'https://downloads.sourceforge.net/project/lazarus/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe'
+          $installer = Join-Path $env:RUNNER_TEMP 'lazarus.exe'
+          curl.exe --fail --location --retry 3 --output $installer $url
+          if ($LASTEXITCODE) { throw 'Lazarus download failed' }
+          $expected = 'ed25ee171d55e23cf14e0633159fdd2325efba56e186f8ab817ad3bf97d267d7'
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Unexpected Lazarus installer checksum'
+          }
+          $install = Start-Process -FilePath $installer -Wait -PassThru -WindowStyle Hidden `
+            -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/DIR=C:\lazarus'
+          if ($install.ExitCode) { throw "Lazarus installer exited with $($install.ExitCode)" }
+          'C:\lazarus\fpc\3.2.2\bin\x86_64-win64' >> $env:GITHUB_PATH
+
+      - name: Build the library
+        run: |
+          New-Item -ItemType Directory -Force lib | Out-Null
+          fpc -B -Fusrc -FUlib packages/lazarus/argparser_fp.pas
+
+      - name: Compile tests with runtime checks
+        run: fpc -B -gl -gh -Cr -Co -Fusrc -FUlib -FElib tests/TestRunner.lpr
+
+      - name: Run FPCUnit
+        run: |
+          $runner = if ($IsWindows) { './lib/TestRunner.exe' } else { './lib/TestRunner' }
+          & $runner -a --format=plain
+
+      - name: Build and test examples and documentation
+        run: ./tests/CheckExamples.ps1
