@@ -4,6 +4,12 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
+## [0.8.3] - 2026-12-18
+
+The README version badge now displays the latest stable GitHub release and links directly to its release notes. The contributor guide reflects that the badge updates automatically.
+
+The parser API and behavior are unchanged.
+
 ## [0.8.2] - 2026-12-18
 
 GitHub Actions now publishes stable releases automatically after Windows, Linux and macOS pass CI on the tagged commit. The parser API and behavior are unchanged.
