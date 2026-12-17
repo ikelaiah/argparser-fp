@@ -4,6 +4,10 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
+## [0.8.5] - 2026-12-18
+
+- Document the automated release workflow in the README
+
 ## [0.8.4] - 2026-12-18
 
 Maintainers can now publish a release by entering a version in GitHub Actions. The workflow updates the Lazarus package and changelog, pushes the release commit and tag together, and publishes the release once Windows, Linux and macOS pass CI.
