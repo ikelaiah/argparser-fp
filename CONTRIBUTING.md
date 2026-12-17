@@ -38,6 +38,16 @@ lazbuild --build-mode=Release tests/TestRunner.lpi
 .\tests\TestRunner.exe -a --format=plain
 ```
 
+## Publish a release
+
+Pushing a tag such as `v1.2.3` starts the same Windows, Linux and macOS checks as a branch push. GitHub Actions publishes **ArgParser-FP v1.2.3** only after all three jobs succeed on that tag. Branch pushes, pull requests and manual runs cannot publish.
+
+1. Update the Lazarus package version and README version badge. Give the changes in [CHANGELOG.md](CHANGELOG.md) a heading such as `## [1.2.3] - 2026-12-18`. Use `###` for subsections.
+2. Preview the body with `pwsh -File .github/scripts/Get-ReleaseNotes.ps1 -Tag v1.2.3`. It includes everything below the matching version heading up to the next `##` heading or end of file. Leave the release title out of the entry.
+3. Commit and push the changes. Tag the release commit with `git tag -a v1.2.3 -m "ArgParser-FP v1.2.3"` and push it with `git push origin v1.2.3`. Substitute the actual version throughout.
+
+Only stable tags in the form `vMAJOR.MINOR.PATCH` publish. A missing, empty or duplicate entry stops publication. For a transient failure, rerun the failed jobs on the original tag push. Reruns leave existing releases unchanged.
+
 ## Where to make a change
 
 | Concern | Implementation | Tests |

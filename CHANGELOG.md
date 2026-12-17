@@ -4,6 +4,12 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
+## [Unreleased]
+
+### Added
+
+- GitHub Actions publishes a release for a stable version tag after Windows, Linux and macOS pass CI. The release body comes from the matching changelog entry and omits the version heading.
+
 ## [0.8.1] - 2026-12-18
 
 ArgParser-FP now runs the same build and test suite on Windows, Linux and macOS. The parser API and behavior are unchanged.
