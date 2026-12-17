@@ -4,6 +4,20 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
+## [0.8.1] - 2026-12-18
+
+ArgParser-FP now runs the same build and test suite on Windows, Linux and macOS. The parser API and behavior are unchanged.
+
+### Added
+
+- [GitHub Actions](https://github.com/ikelaiah/argparser-fp/actions/workflows/build.yml) builds the library and runs all 50 unit tests on Windows, Ubuntu 24.04 and macOS 15 (Intel) for pushes, pull requests and manual runs.
+- Each job compiles and runs all four examples and the complete programs in the README and user guide. The checks cover output, error messages and exit codes.
+
+### Changed
+
+- The README highlights the three tested platforms with individual badges and a live build status badge. The quick start now separates Windows PowerShell commands from the commands shared by Linux and macOS.
+- The contributor guide explains how to reproduce the CI checks locally, including how to install Free Pascal on macOS.
+
 ## [0.8.0] - 2026-12-18
 
 You can now parse an argument array with the same rules as the command line, return formatted help as a string, and reuse the parser after displaying help. If you collect repeated options, review the migration notes below.
