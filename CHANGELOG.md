@@ -4,6 +4,10 @@ All notable changes to this project are documented below. This file follows the 
 
 For details on the project and examples, see the repository README and the `docs/` folder.
 
+## [Unreleased]
+
+Maintainers can now publish a release by entering a version in GitHub Actions. The workflow updates the Lazarus package and changelog, pushes the release commit and tag together, and publishes the release once Windows, Linux and macOS pass CI.
+
 ## [0.8.3] - 2026-12-18
 
 The README version badge now displays the latest stable GitHub release and links directly to its release notes. The contributor guide reflects that the badge updates automatically.

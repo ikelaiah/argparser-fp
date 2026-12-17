@@ -40,13 +40,17 @@ lazbuild --build-mode=Release tests/TestRunner.lpi
 
 ## Publish a release
 
-Pushing a tag such as `v1.2.3` starts the same Windows, Linux and macOS checks as a branch push. GitHub Actions publishes **ArgParser-FP v1.2.3** only after all three jobs succeed on that tag. Branch pushes, pull requests and manual runs cannot publish.
+1. Open [Publish a release](https://github.com/ikelaiah/argparser-fp/actions/workflows/release.yml) in GitHub Actions.
+2. Select **Run workflow** and keep **main** selected.
+3. Enter a new stable version such as `1.2.3` or `v1.2.3` and select **Run workflow**. The version must be newer than the package version and have no existing tag or changelog entry.
 
-1. Update the Lazarus package version. The README badge tracks the latest GitHub release automatically. Give the changes in [CHANGELOG.md](CHANGELOG.md) a heading such as `## [1.2.3] - 2026-12-18`. Use `###` for subsections.
-2. Preview the body with `pwsh -File .github/scripts/Get-ReleaseNotes.ps1 -Tag v1.2.3`. It includes everything below the matching version heading up to the next `##` heading or end of file. Leave the release title out of the entry.
-3. Commit and push the changes. Tag the release commit with `git tag -a v1.2.3 -m "ArgParser-FP v1.2.3"` and push it with `git push origin v1.2.3`. Substitute the actual version throughout.
+The workflow updates the Lazarus package and [changelog](CHANGELOG.md), then pushes the commit to `main` and the annotated tag together. The repository must allow GitHub Actions to push both. Windows, Linux and macOS test that exact commit. Once all three pass, the workflow publishes the GitHub release and the README badge tracks the new version automatically.
 
-Only stable tags in the form `vMAJOR.MINOR.PATCH` publish. A missing, empty or duplicate entry stops publication. For a transient failure, rerun the failed jobs on the original tag push. Reruns leave existing releases unchanged.
+**Release notes.** To write your own, add a `## [Unreleased]` section above the latest version before running the workflow. Use `###` for subsections. The workflow replaces the heading with the version and Sydney date. If the section is empty or absent, it lists non-merge commit subjects since the current version tag. The release body omits the version heading.
+
+**Retries.** If CI or publication fails after the push, the commit and tag remain. For a transient error, select **Re-run failed jobs** on the original run. Existing releases are left unchanged.
+
+Pushing a stable `vMAJOR.MINOR.PATCH` tag yourself still runs CI and publishes from the matching dated changelog entry. Preview that body with `pwsh -File .github/scripts/Get-ReleaseNotes.ps1 -Tag v1.2.3`. To test release preparation locally in a disposable repository, run `pwsh -File tests/CheckReleasePreparation.ps1`.
 
 ## Where to make a change
 
