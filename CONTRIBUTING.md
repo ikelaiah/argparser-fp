@@ -4,7 +4,7 @@ Start with the [quick start](README.md) and the [code of conduct](CODE_OF_CONDUC
 
 ## Run the tests
 
-The [build and test workflow](.github/workflows/build.yml) runs on Windows and Linux for pushes, pull requests and manual runs. Each job builds the library, runs FPCUnit with runtime checks, and verifies the examples and documentation.
+The [build and test workflow](.github/workflows/build.yml) runs on Windows, Linux and macOS for pushes, pull requests and manual runs. Each job builds the library, runs FPCUnit with runtime checks, and verifies the examples and documentation.
 
 Use Free Pascal 3.2.2 or later with FPCUnit. From the repository root, create a `lib` directory once. Git ignores files there. The following commands use PowerShell.
 
@@ -14,7 +14,7 @@ fpc -B -gl -gh -Cr -Co -Fusrc -FUlib -FElib tests/TestRunner.lpr
 .\lib\TestRunner.exe -a --format=plain
 ```
 
-On Linux, use `mkdir -p lib` and `./lib/TestRunner -a --format=plain` with the same compiler command. The flags force a rebuild and enable line numbers, heap tracing, range checks and overflow checks. Check the failure count and the number of unfreed blocks.
+On Linux and macOS, use `mkdir -p lib` and `./lib/TestRunner -a --format=plain` with the same compiler command. On macOS, install Free Pascal with `brew install fpc`. The compiler flags force a rebuild and enable line numbers, heap tracing, range checks and overflow checks. Check the failure count and the number of unfreed blocks.
 
 For a focused run, replace `-a` with `--suite=TTestTokenizer`, `--suite=TTestParseArgs` or `--suite=TTestParserUsage`.
 
